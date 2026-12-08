@@ -7,10 +7,11 @@ import { test, expect } from '@playwright/test';
 test('Запись в Har ингредиентов', async ({ page }) => {
   await page.routeFromHAR('./tests/hars/ingredients.har', {
     url: '**/api/ingredients',
-    update: true,
+    update: false,
   });
 
   await page.goto('/');
+  await page.waitForTimeout(1000);
 
   await expect(page.getByTestId('ingredients-list')).toBeVisible();
 });
@@ -24,22 +25,38 @@ test('Запись в Har пользователя и заказа', async ({ pa
 
   await page.routeFromHAR('./tests/hars/order.har', {
     url: '**/api/orders',
-    update: true,
+    update: false,
   });
 
   await page.routeFromHAR('./tests/hars/user.har', {
     url: '**/api/auth/user',
-    update: true,
+    update: false,
   });
 
   await page.goto('/');
   await expect(page.getByTestId('ingredients-list')).toBeVisible();
 
-  const firstBun = page.locator('[data-testid^="ingredient-"]').first();
-  await firstBun.locator('[data-testid^="add-ingredient-"]').click();
+  const bunId = '643d69a5c3f7b9001cfa093c';
+  await page
+    .getByTestId(`ingredient-${bunId}`)
+    .getByTestId(`add-ingredient-${bunId}`)
+    .click();
 
-  const firstMain = page.locator('[data-testid^="ingredient-"]').nth(1);
-  await firstMain.locator('[data-testid^="add-ingredient-"]').click();
+  const mainId = '643d69a5c3f7b9001cfa0941';
+  await page
+    .getByTestId(`ingredient-${mainId}`)
+    .getByTestId(`add-ingredient-${mainId}`)
+    .click();
+  await page
+    .getByTestId(`ingredient-${mainId}`)
+    .getByTestId(`add-ingredient-${mainId}`)
+    .click();
+
+  const sauceId = '643d69a5c3f7b9001cfa0944';
+  await page
+    .getByTestId(`ingredient-${sauceId}`)
+    .getByTestId(`add-ingredient-${sauceId}`)
+    .click();
 
   const submitButton = page.getByTestId('order-submit-button');
   await expect(submitButton).toBeEnabled();
