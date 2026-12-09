@@ -1,8 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-// Убрал параллельное выполнение тестов
-test.describe.configure({ mode: 'serial' });
-
 const BUN_ID = '643d69a5c3f7b9001cfa093c';
 const BUN_NAME = 'Краторная булка N-200i';
 const MAIN_ID = '643d69a5c3f7b9001cfa0941';
@@ -18,89 +15,92 @@ test.describe('Конструктор бургера', () => {
       document.cookie = 'accessToken=fake-access-token-for-tests; path=/';
     });
 
-    await page.routeFromHAR('./tests/hars/ingredients.har', {
-      url: '**/api/ingredients',
-      update: false,
-    });
-    await page.routeFromHAR('./tests/hars/order.har', {
-      url: '**/api/orders',
-      update: false,
-    });
-    await page.routeFromHAR('./tests/hars/user.har', {
-      url: '**/api/auth/user',
+    await page.routeFromHAR('./tests/hars/api.har', {
+      url: '**/api/**',
+      notFound: 'abort',
       update: false,
     });
   });
 
-  test('добавление булки и начинки в конструктор', async ({ page }) => {
-    await page.goto('/');
+  test.describe('Добавление ингредиентов', () => {
+    test('добавление булки и начинки в конструктор', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.getByTestId('ingredients-list')).toBeVisible();
 
-    await expect(page.getByTestId('ingredients-list')).toBeVisible();
+      const constructor = page.getByTestId('constructor');
 
-    await page.getByTestId(`add-ingredient-${BUN_ID}`).click();
-    await page.getByTestId(`add-ingredient-${MAIN_ID}`).click();
+      await expect(constructor.getByText(BUN_NAME)).toHaveCount(0);
+      await expect(constructor.getByText(MAIN_NAME)).toHaveCount(0);
 
-    const constructorTexts = page.locator('.constructor-element__text');
+      await page.getByTestId(`add-ingredient-${BUN_ID}`).click();
+      await page.getByTestId(`add-ingredient-${MAIN_ID}`).click();
 
-    await expect(constructorTexts.filter({ hasText: BUN_NAME })).toHaveCount(2);
-    await expect(constructorTexts.filter({ hasText: MAIN_NAME })).toHaveCount(1);
-    await expect(
-      page.locator('.constructor-element__text', {
-        hasText: MAIN_NAME,
-      })
-    ).toBeVisible();
+      await expect(constructor.getByText(BUN_NAME)).toHaveCount(2);
+      await expect(constructor.getByText(MAIN_NAME)).toHaveCount(1);
 
-    await expect(page.getByTestId('order-submit-button')).toBeEnabled();
+      await expect(page.getByTestId('order-submit-button')).toBeEnabled();
+    });
   });
 
-  test('модалка ингредиента открывается и закрывается', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.getByTestId('ingredients-list')).toBeVisible();
+  test.describe('Модальное окно ингредиента', () => {
+    test('открывается по клику и закрывается крестиком и оверлеем', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.getByTestId('ingredients-list')).toBeVisible();
 
-    const ingredientCard = page.getByTestId(`ingredient-${BUN_ID}`);
+      const ingredientCard = page.getByTestId(`ingredient-${BUN_ID}`);
+      const modal = page.getByTestId('ingredient-modal');
 
-    await ingredientCard.locator('a').click();
+      await expect(modal).toBeHidden();
 
-    const modal = page.getByTestId('ingredient-modal');
-    await expect(modal).toBeVisible();
-    await expect(modal).toContainText(BUN_NAME);
+      await ingredientCard.locator('a').click();
 
-    await modal.getByRole('button', { name: 'Закрыть' }).locator('svg').click();
-    await expect(modal).toBeHidden();
+      await expect(modal).toBeVisible();
+      await expect(modal).toContainText(BUN_NAME);
 
-    // Закрытие не только крестиков, но и оверлеем
-    await ingredientCard.locator('a').click();
-    await expect(modal).toBeVisible();
-    await page.getByTestId('modal-overlay').click({ position: { x: 5, y: 5 } });
-    await expect(modal).toBeHidden();
+      await modal.getByRole('button', { name: 'Закрыть' }).locator('svg').click();
+      await expect(modal).toBeHidden();
+
+      // Закрытие не только крестиком, но и оверлеем
+      await ingredientCard.locator('a').click();
+      await expect(modal).toBeVisible();
+      await page.getByTestId('modal-overlay').click({ position: { x: 5, y: 5 } });
+      await expect(modal).toBeHidden();
+    });
   });
 
-  test('создание заказа и очистка конструктора', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.getByTestId('ingredients-list')).toBeVisible();
+  test.describe('Оформление заказа', () => {
+    test('создание заказа и очистка конструктора', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.getByTestId('ingredients-list')).toBeVisible();
 
-    await page.getByTestId(`add-ingredient-${BUN_ID}`).click();
-    await page.getByTestId(`add-ingredient-${MAIN_ID}`).click();
-    await page.getByTestId(`add-ingredient-${MAIN_ID}`).click();
-    await page.getByTestId(`add-ingredient-${SAUCE_ID}`).click();
+      const constructor = page.getByTestId('constructor');
+      const orderModal = page.getByTestId('ingredient-modal');
 
-    const constructorTexts = page.locator('.constructor-element__text');
-    await expect(constructorTexts.filter({ hasText: BUN_NAME })).toHaveCount(2);
-    await expect(constructorTexts.filter({ hasText: MAIN_NAME })).toHaveCount(2);
-    await expect(constructorTexts.filter({ hasText: SAUCE_NAME })).toHaveCount(1);
+      await expect(constructor.getByText(BUN_NAME)).toHaveCount(0);
+      await expect(constructor.getByText(MAIN_NAME)).toHaveCount(0);
+      await expect(orderModal).toBeHidden();
 
-    const submitButton = page.getByTestId('order-submit-button');
-    await expect(submitButton).toBeEnabled();
-    await submitButton.click();
+      await page.getByTestId(`add-ingredient-${BUN_ID}`).click();
+      await page.getByTestId(`add-ingredient-${MAIN_ID}`).click();
+      await page.getByTestId(`add-ingredient-${MAIN_ID}`).click();
+      await page.getByTestId(`add-ingredient-${SAUCE_ID}`).click();
 
-    const orderModal = page.getByTestId('ingredient-modal');
-    await expect(orderModal).toBeVisible();
-    await expect(orderModal).toContainText(String(EXPECTED_ORDER_NUMBER));
+      await expect(constructor.getByText(BUN_NAME)).toHaveCount(2);
+      await expect(constructor.getByText(MAIN_NAME)).toHaveCount(2);
+      await expect(constructor.getByText(SAUCE_NAME)).toHaveCount(1);
 
-    await orderModal.getByRole('button', { name: 'Закрыть' }).locator('svg').click();
-    await expect(orderModal).toBeHidden();
+      const submitButton = page.getByTestId('order-submit-button');
+      await expect(submitButton).toBeEnabled();
+      await submitButton.click();
 
-    await expect(page.locator('text=Выберите булки').first()).toBeVisible();
-    await expect(page.locator('text=Выберите начинку')).toBeVisible();
+      await expect(orderModal).toBeVisible();
+      await expect(orderModal).toContainText(String(EXPECTED_ORDER_NUMBER));
+
+      await orderModal.getByRole('button', { name: 'Закрыть' }).locator('svg').click();
+      await expect(orderModal).toBeHidden();
+
+      await expect(page.locator('text=Выберите булки').first()).toBeVisible();
+      await expect(page.locator('text=Выберите начинку')).toBeVisible();
+    });
   });
 });

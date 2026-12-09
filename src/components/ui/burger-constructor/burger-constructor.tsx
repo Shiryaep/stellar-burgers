@@ -22,7 +22,7 @@ export const BurgerConstructorUI = ({
   const isOrderBtnDisabled = !constructorItems.bun;
 
   return (
-    <section className={styles.burger_constructor}>
+    <section className={styles.burger_constructor} data-testid="constructor">
       {constructorItems.bun ? (
         <div className={`${styles.element} mb-4 mr-4`}>
           <ConstructorElement
