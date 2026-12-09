@@ -63,6 +63,16 @@ describe('constructorSlice reducer', () => {
     expect(result.ingredients).toEqual([]);
   });
 
+  it('addIngredient (булочка на замену) -> должен заменить прежний bun', () => {
+    const stateWithBun = { bun: bunWithId, ingredients: [mainWithId] };
+    const anotherBun: TIngredient = { ...bun, _id: 'bun-2', name: 'Другая терминаторная булка T-1000' };
+
+    const result = reducer(stateWithBun, addIngredient(anotherBun));
+
+    expect(result.bun?._id).toBe('bun-2');
+    expect(result.ingredients).toEqual([mainWithId]);
+  });
+
   it('addIngredient (начинка) -> должен добавить начинку в ingredients', () => {
     const action = addIngredient(main);
     const result = reducer(undefined, action);
@@ -85,16 +95,19 @@ describe('constructorSlice reducer', () => {
     expect(result.ingredients[0].id).toBe('id-sauce');
   });
 
-  it('moveIngredient -> должен переставить ингредиенты', () => {
+  it('moveIngredient (для трех) -> должен переставить первый элемент в конец', () => {
     const prevState = {
       bun: null,
-      ingredients: [mainWithId, sauceWithId],
+      ingredients: [mainWithId, sauceWithId, bunWithId],
     };
-    const action = moveIngredient({ indexFrom: 0, indexTo: 1 });
+    const action = moveIngredient({ indexFrom: 0, indexTo: 2 });
     const result = reducer(prevState, action);
 
-    expect(result.ingredients[0].id).toBe('id-sauce');
-    expect(result.ingredients[1].id).toBe('id-main');
+    expect(result.ingredients.map((item) => item.id)).toEqual([
+      'id-sauce',
+      'id-bun',
+      'id-main',
+    ]);
   });
 
   it('moveIngredient с некорректным indexTo -> не должен менять состояние', () => {

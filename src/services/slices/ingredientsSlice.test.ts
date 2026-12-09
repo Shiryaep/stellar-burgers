@@ -45,7 +45,7 @@ describe('ingredientsSlice reducer', () => {
     const prevState = {
       ingredients: mockIngredients,
       isLoading: false,
-      errors: { message: 'старая ошибка' } as never,
+      errors: { message: 'старая ошибка' },
     };
     const action = { type: getIngredients.pending.type };
     const result = reducer(prevState, action);

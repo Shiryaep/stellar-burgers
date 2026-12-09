@@ -48,7 +48,7 @@ test.describe('Конструктор бургера', () => {
       await expect(page.getByTestId('ingredients-list')).toBeVisible();
 
       const ingredientCard = page.getByTestId(`ingredient-${BUN_ID}`);
-      const modal = page.getByTestId('ingredient-modal');
+      const modal = page.getByTestId('modal');
 
       await expect(modal).toBeHidden();
 
@@ -74,7 +74,7 @@ test.describe('Конструктор бургера', () => {
       await expect(page.getByTestId('ingredients-list')).toBeVisible();
 
       const constructor = page.getByTestId('constructor');
-      const orderModal = page.getByTestId('ingredient-modal');
+      const orderModal = page.getByTestId('modal');
 
       await expect(constructor.getByText(BUN_NAME)).toHaveCount(0);
       await expect(constructor.getByText(MAIN_NAME)).toHaveCount(0);
