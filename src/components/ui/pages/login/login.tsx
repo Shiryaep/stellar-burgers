@@ -33,6 +33,7 @@ export const LoginUI = ({
               error={false}
               errorText=""
               size="default"
+              data-testid="login-email-input"
             />
           </div>
           <div className="pb-6">
@@ -40,10 +41,16 @@ export const LoginUI = ({
               onChange={(e) => setPassword(e.target.value)}
               value={password}
               name="password"
+              data-testid="login-password-input"
             />
           </div>
           <div className={`pb-6 ${styles.button}`}>
-            <Button type="primary" size="medium" htmlType="submit">
+            <Button
+              type="primary"
+              size="medium"
+              htmlType="submit"
+              data-testid="login-submit-button"
+            >
               Войти
             </Button>
           </div>

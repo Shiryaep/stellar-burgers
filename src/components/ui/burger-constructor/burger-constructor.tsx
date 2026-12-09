@@ -22,7 +22,7 @@ export const BurgerConstructorUI = ({
   const isOrderBtnDisabled = !constructorItems.bun;
 
   return (
-    <section className={styles.burger_constructor}>
+    <section className={styles.burger_constructor} data-testid="constructor">
       {constructorItems.bun ? (
         <div className={`${styles.element} mb-4 mr-4`}>
           <ConstructorElement
@@ -86,6 +86,7 @@ export const BurgerConstructorUI = ({
           size="large"
           onClick={onOrderClick}
           disabled={isOrderBtnDisabled}
+          data-testid="order-submit-button"
         >
           Оформить заказ
         </Button>
@@ -102,7 +103,9 @@ export const BurgerConstructorUI = ({
           onClose={closeOrderModal}
           title={orderRequest ? 'Оформляем заказ...' : ''}
         >
-          <OrderDetailsUI orderNumber={orderModalData.number} />
+          <div data-testid="order-modal">
+            <OrderDetailsUI orderNumber={orderModalData.number} />
+          </div>
         </Modal>
       )}
     </section>
